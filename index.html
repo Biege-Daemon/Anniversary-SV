@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+  <title>Sripriya & Vairavel · 24</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Sacramento&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --gold: #c9a84c;
+      --gold-light: #f0d080;
+      --rose: #b5425a;
+      --rose-light: #e8829a;
+      --cream: #fdf8f0;
+      --dark: #0f0505;
+    }
+
+    body {
+      font-family: 'Cormorant Garamond', serif;
+      background: var(--dark);
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 20px;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    canvas#petals {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── CARD ── */
+    .card {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 400px;
+      background:
+        linear-gradient(145deg, rgba(201,168,76,0.07) 0%, rgba(181,66,90,0.05) 60%, transparent 100%);
+      border: 1px solid rgba(201,168,76,0.22);
+      border-radius: 28px;
+      padding: 44px 30px 38px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* corner ornaments */
+    .card::before, .card::after {
+      content: '';
+      position: absolute;
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      opacity: 0.12;
+    }
+    .card::before {
+      border: 1px solid var(--gold);
+      top: -30px; left: -30px;
+    }
+    .card::after {
+      border: 1px solid var(--rose);
+      bottom: -30px; right: -30px;
+    }
+
+    /* top line */
+    .card-topline {
+      position: absolute;
+      top: 0; left: 12%; right: 12%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      opacity: 0.5;
+    }
+
+    /* ── KOLAM decoration ── */
+    .kolam {
+      font-size: 1.1rem;
+      letter-spacing: 0.4em;
+      color: rgba(201,168,76,0.45);
+      margin-bottom: 20px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.2s ease forwards;
+    }
+
+    /* ── BADGE ── */
+    .badge {
+      display: inline-block;
+      font-size: 0.6rem;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(253,248,240,0.35);
+      border: 1px solid rgba(201,168,76,0.18);
+      border-radius: 100px;
+      padding: 5px 16px;
+      margin-bottom: 22px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.35s ease forwards;
+    }
+
+    /* ── NAMES ── */
+    .names {
+      font-family: 'Sacramento', cursive;
+      font-size: clamp(2.4rem, 10vw, 3.2rem);
+      color: var(--cream);
+      line-height: 1.15;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.5s ease forwards;
+    }
+    .names .amp {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 0.55em;
+      color: var(--rose-light);
+      display: block;
+      line-height: 1.6;
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 20px auto;
+      width: fit-content;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.68s ease forwards;
+    }
+    .divider-line { width: 44px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+    .divider-line.r { transform: scaleX(-1); }
+    .divider-heart { color: var(--rose-light); font-size: 0.95rem; }
+
+    /* ── YEAR BADGE ── */
+    .year-wrap {
+      opacity: 0;
+      animation: fadeUp 0.9s 0.82s ease forwards;
+      margin-bottom: 28px;
+    }
+    .year-num {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(4rem, 18vw, 6rem);
+      font-weight: 700;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(201,168,76,0.3);
+      line-height: 1;
+      display: block;
+    }
+    .year-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: rgba(253,248,240,0.32);
+      margin-top: 2px;
+    }
+
+    /* ── NOTE ── */
+    .note {
+      font-size: 1.08rem;
+      font-weight: 300;
+      line-height: 1.9;
+      color: rgba(253,248,240,0.72);
+      text-align: left;
+      border-top: 1px solid rgba(201,168,76,0.12);
+      padding-top: 24px;
+      opacity: 0;
+      animation: fadeUp 0.9s 1s ease forwards;
+    }
+    .note strong {
+      font-weight: 600;
+      color: var(--cream);
+    }
+
+    /* ── COUNTER ── */
+    .counter-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 26px 0 0;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.18s ease forwards;
+    }
+    .cbox {
+      background: rgba(201,168,76,0.05);
+      border: 1px solid rgba(201,168,76,0.14);
+      border-radius: 12px;
+      padding: 12px 4px;
+    }
+    .cnum {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(1.25rem, 5vw, 1.6rem);
+      font-weight: 700;
+      color: var(--gold-light);
+      display: block;
+      line-height: 1;
+    }
+    .cunit {
+      font-size: 0.52rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(253,248,240,0.32);
+      margin-top: 5px;
+      display: block;
+    }
+
+    /* ── SIGN-OFF ── */
+    .signoff {
+      margin-top: 28px;
+      opacity: 0;
+      animation: fadeUp 0.9s 1.35s ease forwards;
+    }
+    .signoff-line {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+    .signoff-line span { width: 36px; height: 1px; background: linear-gradient(90deg, transparent, rgba(201,168,76,0.35)); }
+    .signoff-line span.r { transform: scaleX(-1); }
+    .signoff-line i { color: rgba(181,66,90,0.6); font-style: normal; font-size: 0.8rem; }
+    .signoff-text {
+      font-family: 'Sacramento', cursive;
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="petals"></canvas>
+
+<div class="card">
+  <div class="card-topline"></div>
+
+  <div class="kolam">✦ ✦ ✦</div>
+
+  <div class="badge">23rd May · 24th Formal Anniversary</div>
+
+  <div class="names">
+    Sripriya
+    <span class="amp">&amp;</span>
+    Vairavel
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-heart">♥️</span>
+    <div class="divider-line r"></div>
+  </div>
+
+  <div class="year-wrap">
+    <span class="year-num">24</span>
+    <span class="year-label">Years Together</span>
+  </div>
+
+  <p class="note">
+    Twenty-four is not the number that gets the gold gift or the big puja. 
+    It sits between milestones, asking for nothing. 
+    But you marked it anyway, not because anyone told you to, 
+    but because you prayed at the same temple for twenty-four years 
+    and <strong>still meant it.</strong><br><br>
+
+    You built something that doesn't need a name. 
+    It just needs to be felt. And we feel it every single day.
+  </p>
+
+  <div class="counter-row">
+    <div class="cbox"><span class="cnum" id="cy">—</span><span class="cunit">Years</span></div>
+    <div class="cbox"><span class="cnum" id="cm">—</span><span class="cunit">Months</span></div>
+    <div class="cbox"><span class="cnum" id="cd">—</span><span class="cunit">Days</span></div>
+    <div class="cbox"><span class="cnum" id="ch">—</span><span class="cunit">Hours</span></div>
+  </div>
+
+  <div class="signoff">
+    <div class="signoff-line">
+      <span></span><i>♥️</i><span class="r"></span>
+    </div>
+    <div class="signoff-text">Happy Anniversary, Amma &amp; Appa</div>
+  </div>
+</div>
+
+<script>
+/* petals */
+(function(){
+  const c = document.getElementById('petals');
+  const x = c.getContext('2d');
+  let p = [];
+  const C = ['#b5425a','#c9a84c','#e8829a','#f0d080','#d45070'];
+  function resize(){ c.width=window.innerWidth; c.height=window.innerHeight; }
+  resize(); window.addEventListener('resize', resize);
+  function spawn(){ p.push({ x:Math.random()*c.width, y:-14, s:3+Math.random()*6,
+    col:C[Math.floor(Math.random()*C.length)], sp:0.5+Math.random()*0.85,
+    dr:(Math.random()-.5)*.5, rot:Math.random()*Math.PI*2, rs:(Math.random()-.5)*.03,
+    op:0.4+Math.random()*0.45, wb:Math.random()*Math.PI*2, ws:0.016+Math.random()*.02 }); }
+  let f=0;
+  (function loop(){
+    x.clearRect(0,0,c.width,c.height);
+    if(f++%18===0 && p.length<30) spawn();
+    p = p.filter(q=>q.y<c.height+20);
+    for(const q of p){
+      q.y+=q.sp; q.wb+=q.ws; q.x+=q.dr+Math.sin(q.wb)*.45; q.rot+=q.rs;
+      x.save(); x.globalAlpha=q.op; x.translate(q.x,q.y); x.rotate(q.rot);
+      x.fillStyle=q.col; x.beginPath();
+      x.ellipse(0,0,q.s,q.s*.52,0,0,Math.PI*2); x.fill(); x.restore();
+    }
+    requestAnimationFrame(loop);
+  })();
+})();
+
+/* counter */
+(function(){
+  const start = new Date(2001,10,2);
+  function tick(){
+    const now = new Date();
+    const dif = now - start;
+    const tH = Math.floor(dif/3600000);
+    const tD = Math.floor(tH/24);
+    document.getElementById('cy').textContent = Math.floor(tD/365.25);
+    document.getElementById('cm').textContent = String(Math.floor((tD%365.25)/30.44)).padStart(2,'0');
+    document.getElementById('cd').textContent = String(Math.floor(tD%30.44)).padStart(2,'0');
+    document.getElementById('ch').textContent = String(tH%24).padStart(2,'0');
+  }
+  tick(); setInterval(tick,60000);
+})();
+</script>
+</body>
+</html>
